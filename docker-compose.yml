@@ -1,0 +1,55 @@
+version: "3.8"
+services:
+  qdrant:
+    image: qdrant/qdrant:latest
+    ports:
+      - "6333:6333"
+    volumes:
+      - qdrant_storage:/qdrant/storage
+    environment:
+      QDRANT__SERVICE__GRACEFUL_SHUTDOWN_TIMEOUT: 30
+
+  redis:
+    image: redis:7
+    ports:
+      - "6379:6379"
+
+  api:
+    build: ./services/api
+    volumes:
+      - ./services/api:/app
+      - ./data:/app/data
+    ports:
+      - "8000:8000"
+    environment:
+      QDRANT_URL: "http://qdrant:6333"
+      REDIS_URL: "redis://redis:6379/0"
+      DATABASE_URL: "sqlite:///./data/app.db"
+      ADMIN_API_KEY: "Admin123"
+    depends_on:
+      - qdrant
+      - redis
+
+  scraper:
+    build: ./services/scraper_worker
+    volumes:
+      - ./services/scraper_worker:/app
+      - ./data:/app/data
+    environment:
+      QDRANT_URL: "http://qdrant:6333"
+      REDIS_URL: "redis://redis:6379/0"
+      DATABASE_URL: "sqlite:///./data/app.db"
+    depends_on:
+      - qdrant
+      - redis
+
+  mock_model:
+    build: ./services/mock_model
+    ports:
+      - "9000:9000"
+    environment:
+      - PORT=9000
+
+volumes:
+  qdrant_storage:
+  data:

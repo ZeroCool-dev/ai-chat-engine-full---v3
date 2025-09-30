@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>AI Chat Engine Admin</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 20px; }
+    button { margin: 4px; padding: 6px 12px; }
+    pre { background: #f5f5f5; padding: 10px; }
+  </style>
+</head>
+<body>
+  <h1>AI Chat Engine Admin</h1>
+
+  <h2>Admin Key</h2>
+  <input id="adminkey" placeholder="Enter Admin Key" size="50">
+
+  <h2>Model Management</h2>
+  <button onclick="loadModels()">Refresh Models</button>
+  <button onclick="createModel()">Add Model</button>
+  <button onclick="downloadModel()">Download Model</button>
+  <button onclick="enableModel()">Enable Model</button>
+  <button onclick="disableModel()">Disable Model</button>
+
+  <h3>Models:</h3>
+  <pre id="modelsOut"></pre>
+
+  <script>
+    async function loadModels(){
+      const adminkey = document.getElementById('adminkey').value;
+      const res = await fetch('/admin/models?admin_key='+encodeURIComponent(adminkey));
+      const j = await res.json();
+      document.getElementById('modelsOut').innerText = JSON.stringify(j, null, 2);
+    }
+    async function createModel(){
+      const adminkey = document.getElementById('adminkey').value;
+      const name = prompt("Model name (e.g., sailor-7b)");
+      const url = prompt("Source URL (HF link or archive)");
+      const fd = new FormData();
+      fd.append('name', name);
+      fd.append('source_url', url);
+      fd.append('admin_key', adminkey);
+      const res = await fetch('/admin/models/create', {method:'POST', body:fd});
+      alert(await res.text());
+      loadModels();
+    }
+    async function downloadModel(){
+      const adminkey = document.getElementById('adminkey').value;
+      const id = prompt('Model ID to download');
+      const fd = new FormData(); fd.append('model_id', id); fd.append('admin_key', adminkey);
+      const res = await fetch('/admin/models/download', {method:'POST', body:fd});
+      alert(await res.text());
+    }
+    async function enableModel(){
+      const adminkey = document.getElementById('adminkey').value;
+      const id = prompt('Model ID to enable');
+      const fd = new FormData(); fd.append('model_id', id); fd.append('admin_key', adminkey);
+      const res = await fetch('/admin/models/enable', {method:'POST', body:fd});
+      alert(await res.text());
+      loadModels();
+    }
+    async function disableModel(){
+      const adminkey = document.getElementById('adminkey').value;
+      const id = prompt('Model ID to disable');
+      const fd = new FormData(); fd.append('model_id', id); fd.append('admin_key', adminkey);
+      const res = await fetch('/admin/models/disable', {method:'POST', body:fd});
+      alert(await res.text());
+      loadModels();
+    }
+  </script>
+</body>
+</html>

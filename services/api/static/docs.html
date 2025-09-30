@@ -1,0 +1,25 @@
+<!doctype html>
+<html>
+<head><meta charset='utf-8'><title>API Docs</title></head>
+<body>
+<h1>AI Chat Engine - Integration Docs</h1>
+<h2>Authentication</h2>
+<p>Use API key in Authorization header: <code>Authorization: Bearer &lt;API_KEY&gt;</code></p>
+<h2>REST Chat</h2>
+<pre>
+POST /v1/chat
+Headers:
+  Authorization: Bearer &lt;API_KEY&gt;
+Body JSON:
+{
+  "tenant_id":"acme",
+  "user_id":"u-1",
+  "messages":[{"role":"user","content":"Siapa pemenang Malaysia Cup semalam?"}],
+  "model_hint":"ilmu-v1",
+  "preferences":{"language":"ms"}
+}
+</pre>
+<h2>WebSocket</h2>
+<p>Connect with query param: <code>wss://host/v1/ws/chat?api_key=&lt;API_KEY&gt;</code></p>
+</body>
+</html>
